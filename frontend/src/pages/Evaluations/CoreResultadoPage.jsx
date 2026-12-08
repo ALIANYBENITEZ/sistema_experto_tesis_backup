@@ -121,6 +121,34 @@ export default function CoreResultadoPage() {
         )}
       </div>
 
+      {/* Capacidad combinada de endeudamiento */}
+      {ev.capacidad_endeudamiento && (
+        <div className={`card border ${ev.capacidad_endeudamiento.excede_limite
+          ? 'border-red-300 bg-red-50'
+          : 'border-green-200 bg-green-50'
+        }`}>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-semibold text-gray-800">Capacidad de endeudamiento</h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Endeudamiento ({Number(ev.capacidad_endeudamiento.nivel_endeudamiento).toFixed(1)}%) + cuota/ingreso ({Number(ev.capacidad_endeudamiento.relacion_cuota_ingreso).toFixed(1)}%)
+              </p>
+            </div>
+            <div className="text-right flex-shrink-0">
+              <p className={`text-2xl font-bold ${ev.capacidad_endeudamiento.excede_limite ? 'text-red-700' : 'text-green-700'}`}>
+                {Number(ev.capacidad_endeudamiento.total).toFixed(1)}%
+              </p>
+              <p className="text-xs text-gray-500">Límite: {Number(ev.capacidad_endeudamiento.limite).toFixed(1)}%</p>
+            </div>
+          </div>
+          <p className={`text-sm mt-3 font-medium ${ev.capacidad_endeudamiento.excede_limite ? 'text-red-700' : 'text-green-700'}`}>
+            {ev.capacidad_endeudamiento.excede_limite
+              ? 'Límite excedido: condición determinante de riesgo alto.'
+              : 'Dentro del límite permitido.'}
+          </p>
+        </div>
+      )}
+
       {/* Explicación global */}
       <div className="card">
         <h2 className="font-semibold text-gray-800 mb-3">Análisis del Sistema</h2>

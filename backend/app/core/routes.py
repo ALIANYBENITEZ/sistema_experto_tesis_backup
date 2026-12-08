@@ -15,9 +15,15 @@ from .models import (
     ModeloScoring, FactorScoring, ReglaScoring, CatalogoScoring,
     UmbralScoring, EvaluacionScoring, DetalleEvaluacionScoring,
 )
-from .engine import ejecutar_evaluacion
+from .engine import (
+    ejecutar_evaluacion,
+    calcular_capacidad_endeudamiento,
+)
 from .classifier import resumen_presentacion, normalizar_score, clasificar_riesgo
-from .explainer import generar_explicacion_global
+from .explainer import (
+    generar_explicacion_global,
+    generar_explicacion_capacidad_determinante,
+)
 
 core_bp = Blueprint("core", __name__, url_prefix="/api/core")
 
@@ -34,8 +40,19 @@ def _resultado_efectivo(ev):
     clasificacion = ev.clasificacion
     explicacion = ev.explicacion
 
+    capacidad_endeudamiento = calcular_capacidad_endeudamiento(
+        [d.to_dict() for d in ev.detalles]
+    )
+    if capacidad_endeudamiento and capacidad_endeudamiento["excede_limite"]:
+        clasificacion = "alto"
+        explicacion = generar_explicacion_capacidad_determinante(capacidad_endeudamiento)
+
     es_determinante = (ev.explicacion or "").startswith("FACTOR DETERMINANTE")
-    if float(ev.score_total) < 0 and not es_determinante:
+    if (
+        float(ev.score_total) < 0
+        and not es_determinante
+        and not (capacidad_endeudamiento and capacidad_endeudamiento["excede_limite"])
+    ):
         modelo = ModeloScoring.query.get(ev.modelo_id)
         umbrales = list(modelo.umbrales) if modelo else []
         nueva = clasificar_riesgo(float(ev.score_total), umbrales)
@@ -173,6 +190,7 @@ def evaluar():
     # Respuesta
     resp = evaluacion.to_dict(include_detalles=True)
     resp["impacto"] = resultado["impacto"]
+    resp["capacidad_endeudamiento"] = resultado.get("capacidad_endeudamiento")
     resp.update(resumen_presentacion(evaluacion.clasificacion))
     resp["lista_negra"] = resultado.get("lista_negra")
     resp["cliente_nombre"] = f"{cliente.nombre} {cliente.apellido or ''}".strip()
@@ -237,6 +255,7 @@ def get_evaluacion(eval_id):
     # Recalcular impacto desde detalles
     from .explainer import identificar_factores_impacto
     data["impacto"] = identificar_factores_impacto(data["detalles"])
+    data["capacidad_endeudamiento"] = calcular_capacidad_endeudamiento(data["detalles"])
     return success(data=data)
 
 

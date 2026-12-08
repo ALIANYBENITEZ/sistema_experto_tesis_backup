@@ -22,7 +22,51 @@ from .schemas import (
 from .validator import validar_valor
 from .evaluator import evaluar_factor
 from .classifier import clasificar_riesgo, normalizar_score
-from .explainer import generar_explicacion_global, identificar_factores_impacto
+from .explainer import (
+    generar_explicacion_global,
+    generar_explicacion_capacidad_determinante,
+    identificar_factores_impacto,
+)
+
+
+LIMITE_CAPACIDAD_ENDEUDAMIENTO = 70.0
+
+
+def calcular_capacidad_endeudamiento(detalles: list) -> dict | None:
+    """Calcula la carga combinada de deuda y cuota sobre los ingresos.
+
+    La condición es determinante únicamente cuando ambos porcentajes fueron
+    evaluados y su suma supera el límite permitido.
+    """
+    valores = {}
+    for detalle in detalles:
+        if detalle.get("estado") != ESTADO_EVALUADO:
+            continue
+        if detalle.get("factor_codigo") not in (
+            "nivel_endeudamiento",
+            "relacion_cuota_ingreso",
+        ):
+            continue
+        try:
+            valores[detalle["factor_codigo"]] = float(
+                str(detalle.get("valor_original")).replace(",", ".").strip()
+            )
+        except (TypeError, ValueError):
+            return None
+
+    if not all(codigo in valores for codigo in (
+        "nivel_endeudamiento", "relacion_cuota_ingreso"
+    )):
+        return None
+
+    total = valores["nivel_endeudamiento"] + valores["relacion_cuota_ingreso"]
+    return {
+        "nivel_endeudamiento": round(valores["nivel_endeudamiento"], 2),
+        "relacion_cuota_ingreso": round(valores["relacion_cuota_ingreso"], 2),
+        "total": round(total, 2),
+        "limite": LIMITE_CAPACIDAD_ENDEUDAMIENTO,
+        "excede_limite": total > LIMITE_CAPACIDAD_ENDEUDAMIENTO,
+    }
 
 
 def ejecutar_evaluacion(modelo, datos_cliente: dict, tipo_persona: str, cliente_obj=None) -> dict:
@@ -161,12 +205,24 @@ def ejecutar_evaluacion(modelo, datos_cliente: dict, tipo_persona: str, cliente_
     # PASO 11: Clasificar riesgo global
     clasificacion = clasificar_riesgo(score_total, list(modelo.umbrales))
 
+    # REGLA DETERMINANTE: la carga combinada de deuda y cuota no puede
+    # superar el 70% de los ingresos del cliente.
+    capacidad_endeudamiento = calcular_capacidad_endeudamiento(detalles)
+    excede_capacidad = bool(
+        capacidad_endeudamiento and capacidad_endeudamiento["excede_limite"]
+    )
+    if excede_capacidad:
+        clasificacion = "alto"
+
     # FACTOR DETERMINANTE: Si está en lista negra → ALTO automáticamente
     if resultado_lista_negra and resultado_lista_negra["en_lista"]:
         clasificacion = "alto"
 
     # PASO 12: Generar explicación
     explicacion = generar_explicacion_global(detalles, clasificacion, score_total)
+
+    if excede_capacidad and not (resultado_lista_negra and resultado_lista_negra["en_lista"]):
+        explicacion = generar_explicacion_capacidad_determinante(capacidad_endeudamiento)
 
     # Si está en lista negra, agregar a la explicación
     if resultado_lista_negra and resultado_lista_negra["en_lista"]:
@@ -201,4 +257,5 @@ def ejecutar_evaluacion(modelo, datos_cliente: dict, tipo_persona: str, cliente_
         "impacto": impacto,
         "modelo_version": modelo.version,
         "lista_negra": resultado_lista_negra,
+        "capacidad_endeudamiento": capacidad_endeudamiento,
     }

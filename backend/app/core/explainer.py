@@ -70,3 +70,16 @@ def identificar_factores_impacto(detalles: list) -> dict:
         "neutros": [d for d in evaluados if d.get("nivel") == NIVEL_BAJO and d["peso"] >= 0],
         "sin_dato": [d for d in detalles if d["estado"] != ESTADO_EVALUADO],
     }
+
+
+
+def generar_explicacion_capacidad_determinante(capacidad: dict) -> str:
+    """Explica por qué la combinación deuda + cuota fuerza riesgo alto."""
+    return (
+        "FACTOR DETERMINANTE: La suma del nivel de endeudamiento "
+        f"({capacidad['nivel_endeudamiento']:.1f}%) y la relación cuota/ingreso "
+        f"({capacidad['relacion_cuota_ingreso']:.1f}%) es "
+        f"{capacidad['total']:.1f}%, supera el límite permitido de "
+        f"{capacidad['limite']:.1f}%. La operación queda clasificada como RIESGO ALTO "
+        "por capacidad de endeudamiento insuficiente."
+    )
