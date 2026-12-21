@@ -145,13 +145,13 @@ export function AuthProvider({ children }) {
 
   const isPropietario = user?.rol === 'propietario' && user?.id_empresa === 0
   const isAdmin       = user?.rol === 'propietario' || user?.rol === 'administrador'
-  const isComercial   = user?.rol === 'comercial'
+  const isOperador    = user?.rol === 'operador'
 
   return (
     <AuthContext.Provider value={{
       user, loading, authState, qrCode, partialToken,
       login, complete2FASetup, complete2FAVerify, logout: logoutUser,
-      isPropietario, isAdmin, isComercial,
+      isPropietario, isAdmin, isOperador,
     }}>
       {children}
     </AuthContext.Provider>

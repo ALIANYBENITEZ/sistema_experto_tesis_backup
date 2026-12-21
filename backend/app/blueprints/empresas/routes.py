@@ -114,9 +114,9 @@ def create_usuario_empresa(empresa_id):
     if User.query.filter_by(email=data["email"].strip().lower()).first():
         return error("Ya existe un usuario con ese email", 409)
 
-    rol = data.get("rol", "comercial")
-    if rol not in ("administrador", "comercial"):
-        return error("Rol debe ser 'administrador' o 'comercial'", 400)
+    rol = data.get("rol", "operador")
+    if rol not in ("administrador", "operador"):
+        return error("Rol debe ser 'administrador' o 'operador'", 400)
 
     user = User(
         nombre     = data["nombre"].strip(),
@@ -151,7 +151,7 @@ def update_usuario_empresa(user_id):
         if field in data:
             setattr(user, field, data[field].strip())
 
-    if "rol" in data and data["rol"] in ("administrador", "comercial"):
+    if "rol" in data and data["rol"] in ("administrador", "operador"):
         user.rol = data["rol"]
     if "activo" in data:
         user.activo = bool(data["activo"])

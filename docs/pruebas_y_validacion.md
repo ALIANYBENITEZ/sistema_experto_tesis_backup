@@ -45,7 +45,7 @@ que la aplicación almacena las contraseñas aplicando el algoritmo de cifrado *
 (a través de `werkzeug.security`), impidiendo su lectura en texto plano dentro de la base de
 datos. Las pruebas de roles confirmaron que la API y la interfaz gráfica se adaptan
 dinámicamente al perfil autenticado: los endpoints protegidos con el decorador
-`roles_required` deniegan el acceso (código HTTP 403) cuando un usuario con rol `comercial`
+`roles_required` deniegan el acceso (código HTTP 403) cuando un usuario con rol `operador`
 intenta operar sobre módulos administrativos, cumpliendo con el principio de mínimo
 privilegio. Adicionalmente, se validó el mecanismo de **doble factor de autenticación (2FA)**
 basado en TOTP (Google Authenticator), comprobando que el sistema exige un código válido de
@@ -143,6 +143,6 @@ de la aplicación frente a los criterios de aceptación definidos.
 | **Control de Errores** | El decorador `roles_required` debe validar el rol del token JWT y denegar la acción con código HTTP 403 ante un acceso no autorizado, tanto si se intenta desde la interfaz como directamente contra la API. |
 | **Resultado Esperado** | La interfaz no muestra los botones/menús administrativos al rol `comercial`, y la API responde 403 con el mensaje "No tienes permisos para esta acción". |
 | **Resultado Obtenido** | El renderizado condicional del frontend (ProtectedRoute con `adminOnly`) ocultó las secciones restringidas según el perfil, y la rutina de validación del backend (comprobada vía tests con PyTest) bloqueó los accesos alternativos directos a la API. |
-| **Evidencias** | Ver Figura 31 – Interfaz con menú restringido para el rol comercial y respuesta 403 de la API. |
+| **Evidencias** | Ver Figura 31 – Interfaz con menú restringido para el rol operador y respuesta 403 de la API. |
 
 *Nota. Elaboración propia.*

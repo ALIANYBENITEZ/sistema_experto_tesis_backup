@@ -181,7 +181,7 @@ add_body(doc,
     "werkzeug.security), impidiendo su lectura en texto plano dentro de la base de datos. Las pruebas "
     "de roles confirmaron que la API y la interfaz gráfica se adaptan dinámicamente al perfil "
     "autenticado: los endpoints protegidos con el decorador roles_required deniegan el acceso "
-    "(código HTTP 403) cuando un usuario con rol comercial intenta operar sobre módulos "
+    "(código HTTP 403) cuando un usuario con rol operador intenta operar sobre módulos "
     "administrativos, cumpliendo con el principio de mínimo privilegio. Adicionalmente, se validó el "
     "mecanismo de doble factor de autenticación (2FA) basado en TOTP (Google Authenticator), "
     "comprobando que el sistema exige un código válido de seis dígitos antes de emitir los tokens de "
@@ -291,21 +291,21 @@ add_caso_prueba(doc, 5, "Caso de Prueba 5: Verificación del Principio de Mínim
     ("Identificador", "CP-05"),
     ("Nombre", "Acceso a módulos restringidos por rol"),
     ("Criterios de Aceptación",
-     "Los usuarios con rol comercial no deben acceder a los módulos administrativos (gestión de "
+     "Los usuarios con rol operador no deben acceder a los módulos administrativos (gestión de "
      "usuarios, configuración de criterios y motores de reglas)."),
     ("Control de Errores",
      "El decorador roles_required debe validar el rol del token JWT y denegar la acción con código "
      "HTTP 403 ante un acceso no autorizado, tanto si se intenta desde la interfaz como directamente "
      "contra la API."),
     ("Resultado Esperado",
-     'La interfaz no muestra los botones/menús administrativos al rol comercial, y la API responde '
+     'La interfaz no muestra los botones/menús administrativos al rol operador, y la API responde '
      '403 con el mensaje "No tienes permisos para esta acción".'),
     ("Resultado Obtenido",
      "El renderizado condicional del frontend (ProtectedRoute con adminOnly) ocultó las secciones "
      "restringidas según el perfil, y la rutina de validación del backend (comprobada vía tests con "
      "PyTest) bloqueó los accesos alternativos directos a la API."),
     ("Evidencias",
-     "Ver Figura 31 - Interfaz con menú restringido para el rol comercial y respuesta 403 de la API."),
+     "Ver Figura 31 - Interfaz con menú restringido para el rol operador y respuesta 403 de la API."),
 ])
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

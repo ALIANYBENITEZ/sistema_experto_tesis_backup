@@ -292,7 +292,7 @@ Ninguna de estas piezas consulta al motor de BD directamente ni usa SQL de diale
 ## 7. APIs y seguridad (sin regresiones)
 
 - Blueprints: `auth`, `users`, `clients`, `empresas`, `evaluation`, `reports`, `scoring`, `facturacion`, `auditoria`, `core`. Ninguno depende de sintaxis SQL Server; todos usan el ORM y helpers `success()/error()`. Se preservan endpoints, códigos HTTP y forma del JSON.
-- Auth: JWT (access 8h, refresh 30d), roles (`propietario`, `administrador`, `comercial`), 2FA TOTP (`pyotp`), hash de contraseñas con `werkzeug.security` (scrypt). **Independiente del motor de BD.** Sin cambios.
+- Auth: JWT (access 8h, refresh 30d), roles (`propietario`, `administrador`, `operador`), 2FA TOTP (`pyotp`), hash de contraseñas con `werkzeug.security` (scrypt). **Independiente del motor de BD.** Sin cambios.
 - Auditoría a nivel servicio (`auditoria_service.registrar`) no cambia; la auditoría a nivel BD se preserva vía triggers PL/pgSQL.
 - Secretos: siguen en variables de entorno; `config.py` mantiene la validación estricta en producción. No se introducen credenciales en código.
 

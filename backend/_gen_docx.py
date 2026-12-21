@@ -17,7 +17,7 @@ OUT = r"c:\Users\RYZEN\Documents\TESIS 2026\SISTEMA\V.0.1\DICCIONARIO_DE_DATOS.d
 # Reusar descripciones del PDF (import de un modulo temporal seria ideal;
 # aqui las definimos de nuevo, resumidas, cargando desde el mismo dict).
 DESC_TABLA = {
-    "usuarios":"Almacena la informacion principal de las personas con acceso al sistema (propietario, administradores y comerciales) junto con sus parametros de seguridad y autenticacion de dos factores.",
+    "usuarios":"Almacena la informacion principal de las personas con acceso al sistema (propietario, administradores y operadores) junto con sus parametros de seguridad y autenticacion de dos factores.",
     "empresas":"Registra las empresas (inmobiliarias) que contratan el uso del sistema, incluyendo su estado y el control de bloqueo de consultas por facturacion.",
     "clientes":"Almacena los datos de los clientes (personas fisicas o juridicas) que son evaluados por el sistema.",
     "cliente_empresa":"Tabla de relacion que vincula clientes con empresas (muchos a muchos). Permite que un mismo cliente este registrado en varias empresas.",
@@ -54,7 +54,7 @@ DESC_TABLA = {
 DESC_CAMPO = {
  "usuarios.id":"Identificador unico del usuario.","usuarios.nombre":"Nombre de pila del usuario.",
  "usuarios.apellido":"Apellido del usuario.","usuarios.email":"Correo electronico usado para iniciar sesion. Debe ser unico.",
- "usuarios.password_hash":"Contrasena almacenada de forma cifrada (hash).","usuarios.rol":"Rol del usuario: propietario, administrador o comercial.",
+ "usuarios.password_hash":"Contrasena almacenada de forma cifrada (hash).","usuarios.rol":"Rol del usuario: propietario, administrador u operador.",
  "usuarios.activo":"Indica si el usuario esta habilitado (1) o inhabilitado (0).","usuarios.creado_en":"Fecha y hora de creacion del registro.",
  "usuarios.actualizado_en":"Fecha y hora de la ultima modificacion.","usuarios.id_empresa":"Empresa a la que pertenece el usuario (0 = propietario).",
  "usuarios.totp_secret":"Clave secreta para la autenticacion de dos factores (2FA).","usuarios.totp_estado":"Estado del 2FA: no_configurado, pendiente, activado o restablecido.",

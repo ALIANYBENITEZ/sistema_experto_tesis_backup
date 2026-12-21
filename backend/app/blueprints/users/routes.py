@@ -11,7 +11,7 @@ from . import users_bp
 #  - Administrador: gestiona solo los usuarios de su propia empresa (id_empresa).
 #  - Nadie puede modificar al propietario desde aquí ni cambiar su propio rol
 #    o desactivarse a sí mismo.
-ROLES_ASIGNABLES = (User.ROL_ADMIN, User.ROL_COMERCIAL)
+ROLES_ASIGNABLES = (User.ROL_ADMIN, User.ROL_OPERADOR)
 
 
 def _puede_gestionar(actual: User, objetivo: User) -> bool:
@@ -57,7 +57,7 @@ def create_user():
         return error(f"Campos requeridos: {', '.join(missing)}", 400)
 
     if data["rol"] not in ROLES_ASIGNABLES:
-        return error("Rol inválido. Use 'administrador' o 'comercial'", 400)
+        return error("Rol inválido. Use 'administrador' o 'operador'", 400)
 
     if User.query.filter_by(email=data["email"].strip().lower()).first():
         return error("El email ya está registrado", 409)
@@ -119,7 +119,7 @@ def update_user(user_id):
         if user.id == actual.id:
             return error("No puede cambiar su propio rol", 400)
         if data["rol"] not in ROLES_ASIGNABLES:
-            return error("Rol inválido. Use 'administrador' o 'comercial'", 400)
+            return error("Rol inválido. Use 'administrador' o 'operador'", 400)
         user.rol = data["rol"]
     cambio_password = bool(data.get("password"))
     if cambio_password:

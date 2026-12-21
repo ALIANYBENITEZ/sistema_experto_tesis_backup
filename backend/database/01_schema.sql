@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     apellido          VARCHAR(100) NOT NULL,
     email             VARCHAR(150) NOT NULL UNIQUE,
     password_hash     VARCHAR(255) NOT NULL,
-    rol               VARCHAR(20)  NOT NULL DEFAULT 'comercial',
+    rol               VARCHAR(20)  NOT NULL DEFAULT 'operador',
     activo            BOOLEAN      DEFAULT TRUE,
     id_empresa        INTEGER      DEFAULT 0,
     totp_secret       VARCHAR(255),

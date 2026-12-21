@@ -4,7 +4,7 @@
 
 El presente manual técnico está dirigido al personal de Tecnologías de la Información (desarrolladores, administradores de sistemas y soporte técnico). Su objetivo es documentar la arquitectura, el stack tecnológico, los servicios (API REST), las validaciones aplicadas y los procedimientos exactos para la configuración, instalación y despliegue del sistema experto de evaluación de riesgo crediticio inmobiliario, tanto en un entorno de desarrollo como de producción.
 
-El sistema es una plataforma **SaaS multi-empresa (multi-tenant)**: un mismo despliegue atiende a varias empresas inmobiliarias, aislando sus datos mediante el identificador de empresa (`id_empresa`). Existe un **propietario del sistema** (operador de la plataforma) y, por cada empresa cliente, usuarios con rol administrador o comercial.
+El sistema es una plataforma **SaaS multi-empresa (multi-tenant)**: un mismo despliegue atiende a varias empresas inmobiliarias, aislando sus datos mediante el identificador de empresa (`id_empresa`). Existe un **propietario del sistema** (operador de la plataforma) y, por cada empresa cliente, usuarios con rol administrador u operador.
 
 ---
 
@@ -114,7 +114,7 @@ Las contraseñas se almacenan en PostgreSQL en forma de *hash* generado con `wer
 |-----|---------------|---------|
 | Propietario del sistema | `propietario` (con `id_empresa = 0`) | Acceso total: gestiona empresas, planes de facturación, motores/modelos de scoring y ve datos de todas las empresas. |
 | Administrador de empresa | `administrador` | Gestiona los usuarios y datos de **su** empresa, configura evaluaciones y consulta auditoría de su empresa. |
-| Comercial | `comercial` | Registra clientes, ejecuta evaluaciones y consulta reportes de su empresa. |
+| Operador | `operador` | Registra clientes, ejecuta evaluaciones y consulta reportes de su empresa. |
 
 **Decoradores de autorización** (en `app/utils/decorators.py`):
 - `@jwt_required()` — exige un token de acceso válido.
@@ -403,7 +403,7 @@ Gestión de empresas cliente y de sus usuarios. **Todos los endpoints requieren 
 | `POST /` | `ruc` | No | Único (409 si duplicado) |
 | `POST /` | `direccion`, `telefono`, `email` | No | — |
 | `POST /<id>/usuarios` | `nombre`, `apellido`, `email`, `password` | Sí | `email` único (409) |
-| `POST /<id>/usuarios` | `rol` | No | `administrador` o `comercial` (por defecto `comercial`) |
+| `POST /<id>/usuarios` | `rol` | No | `administrador` o `operador` (por defecto `operador`) |
 
 ### 8. Facturación — `/api/facturacion`
 
@@ -594,7 +594,7 @@ El entorno de despliegue cuenta con las siguientes políticas de seguridad técn
 - **Autenticación sin estado (JWT):** las sesiones no se guardan en el servidor. El sistema emite un token de acceso (8 h) que el frontend adjunta en el *header* `Authorization: Bearer <token>` de cada petición, y un token de refresco (30 d).
 - **Segundo factor obligatorio (2FA / TOTP):** cada usuario debe configurar y usar un código temporal de 6 dígitos (Google Authenticator) para iniciar sesión.
 - **Cifrado de credenciales:** las contraseñas se almacenan en PostgreSQL como *hash* no reversible generado con Werkzeug; nunca se devuelven en texto plano.
-- **Autorización por rol y por empresa:** cada endpoint valida el rol del usuario (propietario, administrador, comercial) y aísla los datos por `id_empresa`.
+- **Autorización por rol y por empresa:** cada endpoint valida el rol del usuario (propietario, administrador, operador) y aísla los datos por `id_empresa`.
 - **Protección CORS:** en producción el backend rechaza peticiones de dominios no incluidos en `CORS_ORIGINS` / `FRONTEND_URL`.
 - **Protección de variables de entorno:** los archivos `.env` están excluidos del control de versiones (`.gitignore`); en producción las claves secretas son obligatorias y de longitud mínima 32 caracteres.
 - **Auditoría integral:** todas las operaciones sensibles (autenticación, usuarios, empresas, clientes, evaluaciones, facturación) quedan registradas en la bitácora, reforzada con *triggers* a nivel de base de datos.

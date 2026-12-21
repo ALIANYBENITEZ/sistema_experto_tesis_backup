@@ -2,7 +2,7 @@
 
 Este manual describe el uso del sistema de evaluación crediticia para el rol **Propietario**, el perfil de mayor nivel de la plataforma. El propietario administra el sistema completo (modelo multi-inquilino o SaaS): gestiona las empresas clientes, los planes de facturación y supervisa la actividad de toda la plataforma.
 
-> **Nota sobre roles.** El sistema contempla tres roles: **Propietario** (dueño del sistema, acceso global), **Administrador** (gestiona una sola empresa) y **Comercial** (registra clientes y ejecuta evaluaciones). Este manual cubre únicamente el rol **Propietario**. El propietario tiene acceso a todas las funciones de los demás roles más las funciones exclusivas de administración de la plataforma.
+> **Nota sobre roles.** El sistema contempla tres roles: **Propietario** (dueño del sistema, acceso global), **Administrador** (gestiona una sola empresa) y **Operador** (registra clientes y ejecuta evaluaciones). Este manual cubre únicamente el rol **Propietario**. El propietario tiene acceso a todas las funciones de los demás roles más las funciones exclusivas de administración de la plataforma.
 
 ---
 
@@ -80,7 +80,7 @@ Entre a **Empresas Clientes** para ver todas las empresas registradas con su nom
 Desde el detalle de cada empresa, el propietario puede:
 
 - **Ver** los usuarios de esa empresa.
-- **Crear** un usuario asignándole rol **administrador** o **comercial** (nombre, apellido, email y contraseña).
+- **Crear** un usuario asignándole rol **administrador** u **operador** (nombre, apellido, email y contraseña).
 - **Editar** un usuario (nombre, apellido, rol, estado y contraseña).
 - **Activar o desactivar** un usuario.
 
@@ -196,5 +196,5 @@ Cada evento registra quién lo realizó, el módulo, la entidad afectada y el re
 - Mantenga su Google Authenticator en un dispositivo seguro.
 - Cambie su contraseña periódicamente (mínimo 8 caracteres) desde la opción de cambio de contraseña.
 - Revise la **Auditoría** con regularidad para detectar accesos o acciones inusuales.
-- Asigne a cada usuario el **rol mínimo** necesario (comercial para operación, administrador para gestión de una empresa).
+- Asigne a cada usuario el **rol mínimo** necesario (operador para operación, administrador para gestión de una empresa).
 - Bloquee las consultas de empresas con pagos vencidos y desbloquéelas solo al regularizarse.

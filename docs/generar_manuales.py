@@ -306,7 +306,7 @@ def generar_manual_tecnico(ruta):
         ("Principio de mínimo privilegio: ",
          "la aplicación se conecta a PostgreSQL con un usuario de servicio restringido "
          "(no se usan superusuarios). Además, el control de acceso por roles "
-         "(propietario, administrador, comercial) se re-verifica en el backend "
+         "(propietario, administrador, operador) se re-verifica en el backend "
          "mediante decoradores de autorización."),
         ("Aislamiento multi-inquilino: ",
          "cada operación filtra los datos por empresa, de modo que un usuario solo "
@@ -536,7 +536,7 @@ def generar_manual_usuario(ruta):
     pasos(doc, [
         "En el menú, seleccionar Usuarios.",
         "Usar «Nuevo usuario» para crear una cuenta, asignándole su rol "
-        "(administrador o comercial).",
+        "(administrador u operador).",
         "Editar o desactivar usuarios existentes según corresponda.",
     ])
     figura(doc, "Gestión de usuarios",

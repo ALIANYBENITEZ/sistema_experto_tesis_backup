@@ -13,7 +13,7 @@ class User(db.Model):
     apellido       = db.Column(db.String(100), nullable=False)
     email          = db.Column(db.String(150), unique=True, nullable=False)
     password_hash  = db.Column(db.String(255), nullable=False)
-    rol            = db.Column(db.String(20), nullable=False, default="comercial")
+    rol            = db.Column(db.String(20), nullable=False, default="operador")
     activo         = db.Column(db.Boolean, default=True)
     id_empresa     = db.Column(db.Integer, default=0)
     # 2FA fields
@@ -39,7 +39,7 @@ class User(db.Model):
     # Roles del sistema
     ROL_PROPIETARIO  = "propietario"
     ROL_ADMIN        = "administrador"
-    ROL_COMERCIAL    = "comercial"
+    ROL_OPERADOR    = "operador"
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)

@@ -9,11 +9,11 @@ import ConfirmLogoutOnBack from './ConfirmLogoutOnBack'
 import toast from 'react-hot-toast'
 
 const NAV_ITEMS = [
-  { to: '/dashboard',   label: 'Dashboard',          icon: LayoutDashboard, roles: ['propietario', 'administrador', 'comercial'] },
-  { to: '/clients',     label: 'Clientes',           icon: UserCircle,      roles: ['propietario', 'administrador', 'comercial'] },
-  { to: '/evaluations', label: 'Evaluaciones',       icon: ClipboardList,   roles: ['propietario', 'administrador', 'comercial'] },
+  { to: '/dashboard',   label: 'Dashboard',          icon: LayoutDashboard, roles: ['propietario', 'administrador', 'operador'] },
+  { to: '/clients',     label: 'Clientes',           icon: UserCircle,      roles: ['propietario', 'administrador', 'operador'] },
+  { to: '/evaluations', label: 'Evaluaciones',       icon: ClipboardList,   roles: ['propietario', 'administrador', 'operador'] },
   { to: '/scoring',     label: 'Scoring Riesgo',     icon: ShieldCheck,     roles: ['propietario', 'administrador'] },
-  { to: '/reports',     label: 'Reportes',           icon: BarChart2,       roles: ['propietario', 'administrador', 'comercial'] },
+  { to: '/reports',     label: 'Reportes',           icon: BarChart2,       roles: ['propietario', 'administrador', 'operador'] },
   { to: '/facturacion', label: 'Facturación',        icon: CreditCard,      roles: ['propietario', 'administrador'] },
   { to: '/seguridad',   label: 'Seguridad',          icon: Lock,            roles: ['propietario', 'administrador'] },
   { to: '/auditoria',   label: 'Auditoría',          icon: ScrollText,      roles: ['propietario', 'administrador'] },

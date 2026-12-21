@@ -99,7 +99,7 @@ export default function EmpresaDetailPage() {
             <div className="grid grid-cols-2 gap-3">
               <select className="input text-sm" {...register('rol')}>
                 <option value="administrador">Administrador</option>
-                <option value="comercial">Comercial</option>
+                <option value="operador">Operador</option>
               </select>
               <div className="flex gap-2">
                 <button type="submit" className="btn-primary btn-sm flex-1" disabled={isSubmitting}>

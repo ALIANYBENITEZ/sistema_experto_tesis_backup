@@ -213,7 +213,7 @@ Build de producción del frontend: `npm run build`.
 |---|---|
 | `propietario` | Dueño del sistema. Gestiona empresas, planes, facturación global. |
 | `administrador` | Admin de su empresa: usuarios, configuración, facturación propia. |
-| `comercial` | Registro de clientes, evaluaciones y consulta de reportes. |
+| `operador` | Registro de clientes, evaluaciones y consulta de reportes. |
 
 Las credenciales iniciales se crean con `seed.py`. Consultá `INSTRUCTIVO.md`
 para los usuarios de prueba.

@@ -21,7 +21,7 @@ TABLAS = [
         ("apellido", "VARCHAR", "100", "Apellido del usuario. (Obligatorio)"),
         ("email", "VARCHAR", "150", "Correo electrónico. (Obligatorio; Único)"),
         ("password_hash", "VARCHAR", "255", "Contraseña cifrada con scrypt. (Obligatorio)"),
-        ("rol", "VARCHAR", "20", "Rol del usuario: propietario, administrador, comercial. (Obligatorio)"),
+        ("rol", "VARCHAR", "20", "Rol del usuario: propietario, administrador u operador. (Obligatorio)"),
         ("activo", "BOOLEAN", "-", "Indica si el usuario está habilitado. (Por defecto: verdadero)"),
         ("id_empresa", "INTEGER", "-", "Empresa a la que pertenece (0 = sistema/propietario)."),
         ("totp_secret", "VARCHAR", "255", "Secreto TOTP para 2FA. (Opcional)"),
