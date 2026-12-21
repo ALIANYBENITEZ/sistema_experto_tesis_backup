@@ -24,6 +24,7 @@ EDAD_MINIMA = 18
 # El teléfono solo admite dígitos y símbolos habituales (+, espacio, guion,
 # paréntesis). No se permiten letras.
 _TELEFONO_RE = re.compile(r"^[0-9+\-\s()]+$")
+_EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 
 def _calcular_edad(fecha_nac: date) -> int:
@@ -52,6 +53,23 @@ def _validar_fecha_nacimiento(valor: str):
         return None, f"El cliente debe ser mayor de edad (mínimo {EDAD_MINIMA} años)"
 
     return fecha_nac, None
+
+
+def _validar_email(valor):
+    """Valida que el correo sea obligatorio y tenga un formato básico válido."""
+    if not isinstance(valor, str) or not valor.strip():
+        return None, "El email es requerido"
+    email = valor.strip()
+    if not _EMAIL_RE.fullmatch(email):
+        return None, "email inválido"
+    return email, None
+
+
+def _validar_texto_requerido(valor, campo):
+    """Normaliza un texto obligatorio y devuelve un error legible si está vacío."""
+    if not isinstance(valor, str) or not valor.strip():
+        return None, f"El campo {campo} es requerido"
+    return valor.strip(), None
 
 
 def _validar_telefono(valor: str):
@@ -144,13 +162,27 @@ def create_client():
             400,
         )
 
-    required = ["tipo_doc", "num_doc", "nombre"]
-    missing  = [f for f in required if not data.get(f)]
+    required = [
+        "tipo_doc", "num_doc", "nombre", "apellido", "email",
+        "fecha_nacimiento", "nacionalidad", "direccion",
+    ]
+    missing = [
+        field for field in required
+        if not isinstance(data.get(field), str) or not data[field].strip()
+    ]
     if missing:
         return error(f"Campos requeridos: {', '.join(missing)}", 400)
 
     if data["tipo_doc"] not in TIPOS_DOC_VALIDOS:
         return error(f"tipo_doc debe ser: {', '.join(TIPOS_DOC_VALIDOS)}", 400)
+
+    email, email_err = _validar_email(data["email"])
+    if email_err:
+        return error(email_err, 400)
+
+    nacionalidad = data["nacionalidad"].strip()
+    if not Pais.query.get(nacionalidad):
+        return error("La nacionalidad seleccionada no es válida", 400)
 
     # Validar teléfono (no permite letras)
     telefono, tel_err = _validar_telefono(data.get("telefono"))
@@ -160,11 +192,9 @@ def create_client():
     # Verificar si el cliente ya existe por num_doc
     existing = Client.query.filter_by(num_doc=data["num_doc"]).first()
 
-    fecha_nac = None
-    if data.get("fecha_nacimiento"):
-        fecha_nac, fn_err = _validar_fecha_nacimiento(data["fecha_nacimiento"])
-        if fn_err:
-            return error(fn_err, 400)
+    fecha_nac, fn_err = _validar_fecha_nacimiento(data["fecha_nacimiento"].strip())
+    if fn_err:
+        return error(fn_err, 400)
 
     if existing:
         # El cliente ya existe — vincularlo a la empresa correspondiente
@@ -204,12 +234,12 @@ def create_client():
         tipo_doc         = data["tipo_doc"],
         num_doc          = data["num_doc"].strip(),
         nombre           = data["nombre"].strip(),
-        apellido         = data.get("apellido", "").strip(),
-        email            = data.get("email", "").strip() or None,
+        apellido         = data["apellido"].strip(),
+        email            = email,
         telefono         = telefono,
-        direccion        = data.get("direccion", "").strip() or None,
+        direccion        = data["direccion"].strip(),
         fecha_nacimiento = fecha_nac,
-        nacionalidad     = data.get("nacionalidad") or None,
+        nacionalidad     = nacionalidad,
         id_ciudad        = int(data["id_ciudad"]) if data.get("id_ciudad") else None,
         creado_por       = current_user.id,
     )
@@ -257,18 +287,56 @@ def update_client(client_id):
         if tel_err:
             return error(tel_err, 400)
 
-    for field in ("nombre", "apellido", "email", "telefono", "direccion"):
+    # Validar el estado final de los campos obligatorios. Los campos omitidos
+    # conservan el valor existente, pero no pueden quedar vacíos.
+    valores_finales = {
+        "nombre": data.get("nombre", client.nombre),
+        "apellido": data.get("apellido", client.apellido),
+        "direccion": data.get("direccion", client.direccion),
+        "email": data.get("email", client.email),
+        "nacionalidad": data.get("nacionalidad", client.nacionalidad),
+        "fecha_nacimiento": data.get(
+            "fecha_nacimiento",
+            client.fecha_nacimiento.isoformat() if client.fecha_nacimiento else None,
+        ),
+    }
+
+    for campo in ("nombre", "apellido", "direccion"):
+        valor, campo_err = _validar_texto_requerido(valores_finales[campo], campo)
+        if campo_err:
+            return error(campo_err, 400)
+        valores_finales[campo] = valor
+
+    email, email_err = _validar_email(valores_finales["email"])
+    if email_err:
+        return error(email_err, 400)
+    valores_finales["email"] = email
+
+    nacionalidad, nacionalidad_err = _validar_texto_requerido(
+        valores_finales["nacionalidad"], "nacionalidad"
+    )
+    if nacionalidad_err:
+        return error(nacionalidad_err, 400)
+    if not Pais.query.get(nacionalidad):
+        return error("La nacionalidad seleccionada no es válida", 400)
+    valores_finales["nacionalidad"] = nacionalidad
+
+    fecha_valor = valores_finales["fecha_nacimiento"]
+    if not isinstance(fecha_valor, str) or not fecha_valor.strip():
+        return error("El campo fecha_nacimiento es requerido", 400)
+    fecha_nac, fn_err = _validar_fecha_nacimiento(fecha_valor.strip())
+    if fn_err:
+        return error(fn_err, 400)
+
+    for field in ("nombre", "apellido", "email", "direccion"):
         if field in data:
-            setattr(client, field, (data[field] or "").strip() or None)
-
-    if "fecha_nacimiento" in data and data["fecha_nacimiento"]:
-        fecha_nac, fn_err = _validar_fecha_nacimiento(data["fecha_nacimiento"])
-        if fn_err:
-            return error(fn_err, 400)
+            setattr(client, field, valores_finales[field])
+    if "telefono" in data:
+        client.telefono = telefono
+    if "fecha_nacimiento" in data:
         client.fecha_nacimiento = fecha_nac
-
     if "nacionalidad" in data:
-        client.nacionalidad = data["nacionalidad"] or None
+        client.nacionalidad = nacionalidad
     if "id_ciudad" in data:
         client.id_ciudad = int(data["id_ciudad"]) if data["id_ciudad"] else None
 

@@ -85,7 +85,7 @@ export default function ClientForm({ client, onSaved, onCancel }) {
   const handlePaisChange = (e) => {
     const id = e.target.value
     setPaisId(id)
-    setValue('nacionalidad', id)
+    setValue('nacionalidad', id, { shouldValidate: true, shouldDirty: true })
     setDeptoId('')
     setCiudades([])
     setValue('id_ciudad', '')
@@ -153,15 +153,24 @@ export default function ClientForm({ client, onSaved, onCancel }) {
           {errors.nombre && <p className="text-xs text-red-600 mt-1">{errors.nombre.message}</p>}
         </div>
         <div>
-          <label className="label">Apellido</label>
-          <input className="input" {...register('apellido')} />
+          <label className="label">Apellido *</label>
+          <input className={`input ${errors.apellido ? 'border-red-400' : ''}`} {...register('apellido', { required: 'Requerido' })} />
+          {errors.apellido && <p className="text-xs text-red-600 mt-1">{errors.apellido.message}</p>}
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="label">Email</label>
-          <input type="email" className="input" {...register('email')} />
+          <label className="label">Email *</label>
+          <input
+            type="email"
+            className={`input ${errors.email ? 'border-red-400' : ''}`}
+            {...register('email', {
+              required: 'Requerido',
+              pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Email inválido' },
+            })}
+          />
+          {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
         </div>
         <div>
           <label className="label">Teléfono</label>
@@ -182,14 +191,19 @@ export default function ClientForm({ client, onSaved, onCancel }) {
       {/* Nacionalidad y Ciudad */}
       <div className={`grid gap-4 ${esParaguay ? 'grid-cols-3' : 'grid-cols-1'}`}>
         <div>
-          <label className="label">Nacionalidad</label>
-          <select className="input" value={paisId} onChange={handlePaisChange}>
+          <label className="label">Nacionalidad *</label>
+          <select
+            className={`input ${errors.nacionalidad ? 'border-red-400' : ''}`}
+            value={paisId}
+            onChange={handlePaisChange}
+          >
             <option value="">— Seleccionar país —</option>
             {paises.map(p => (
               <option key={p.id} value={p.id}>{p.nombre}</option>
             ))}
           </select>
-          <input type="hidden" {...register('nacionalidad')} />
+          <input type="hidden" {...register('nacionalidad', { required: 'Requerido' })} />
+          {errors.nacionalidad && <p className="text-xs text-red-600 mt-1">{errors.nacionalidad.message}</p>}
         </div>
 
         {esParaguay && (
@@ -217,19 +231,24 @@ export default function ClientForm({ client, onSaved, onCancel }) {
       </div>
 
       <div>
-        <label className="label">Dirección</label>
-        <input className="input" {...register('direccion')} />
+        <label className="label">Dirección *</label>
+        <input
+          className={`input ${errors.direccion ? 'border-red-400' : ''}`}
+          {...register('direccion', { required: 'Requerido' })}
+        />
+        {errors.direccion && <p className="text-xs text-red-600 mt-1">{errors.direccion.message}</p>}
       </div>
 
       <div>
-        <label className="label">Fecha de nacimiento</label>
+        <label className="label">Fecha de nacimiento *</label>
         <input
           type="date"
           max={hoyISO}
           className={`input ${errors.fecha_nacimiento ? 'border-red-400' : ''}`}
           {...register('fecha_nacimiento', {
+            required: 'Requerido',
             validate: (v) => {
-              if (!v) return true // opcional
+              if (!v) return 'Requerido'
               const nac = new Date(v)
               if (Number.isNaN(nac.getTime())) return 'Fecha inválida'
               const hoy = new Date()
