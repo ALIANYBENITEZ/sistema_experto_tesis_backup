@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Users, ClipboardCheck, ShieldCheck, ShieldAlert, ShieldX, Ban } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
 import { getSummary } from '../../api/reportApi'
-import { getEvaluacionesRiesgo } from '../../api/scoringApi'
+import { coreGetEvaluaciones } from '../../api/coreApi'
 import ResultadoBadge from '../../components/ResultadoBadge'
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts'
 
@@ -38,6 +39,7 @@ function renderPieLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent })
 
 export default function DashboardPage() {
   const navigate = useNavigate()
+  const { isAdmin } = useAuth()
   const [summary, setSummary] = useState(null)
   const [recents, setRecents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -45,7 +47,7 @@ export default function DashboardPage() {
   useEffect(() => {
     Promise.all([
       getSummary(),
-      getEvaluacionesRiesgo({ per_page: 8 }),
+      coreGetEvaluaciones({ per_page: 8 }),
     ])
       .then(([s, e]) => {
         setSummary(s.data.data)
@@ -161,9 +163,11 @@ export default function DashboardPage() {
       <div className="card">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold text-gray-900">Últimas Evaluaciones de Riesgo</h2>
-          <button onClick={() => navigate('/scoring')} className="text-xs text-primary-600 hover:underline">
-            Ver todas
-          </button>
+          {isAdmin && (
+            <button onClick={() => navigate('/evaluations')} className="text-xs text-primary-600 hover:underline">
+              Ver todas
+            </button>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -186,17 +190,17 @@ export default function DashboardPage() {
               {recents.map((ev) => (
                 <tr
                   key={ev.id}
-                  onClick={() => navigate(`/scoring/resultado/${ev.id}`)}
+                  onClick={() => navigate(`/evaluations/resultado/${ev.id}`)}
                   className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
                 >
                   <td className="py-3 pr-4 font-medium text-gray-700">{ev.id}</td>
                   <td className="py-3 pr-4 text-gray-800">{ev.cliente_nombre || `Cliente #${ev.cliente_id}`}</td>
                   <td className="py-3 pr-4 text-gray-600">{ev.num_doc || '—'}</td>
-                  <td className="py-3 pr-4 text-gray-500">{ev.fecha_analisis ? new Date(ev.fecha_analisis).toLocaleDateString('es-PY') : '—'}</td>
+                  <td className="py-3 pr-4 text-gray-500">{ev.fecha ? new Date(ev.fecha).toLocaleDateString('es-PY') : '—'}</td>
                   <td className="py-3 pr-4 font-bold text-gray-800">
-                    {ev.score_final}/{ev.score_maximo}
+                    {ev.score_total != null ? `${Number(ev.score_total).toFixed(1)} pts` : '—'}
                   </td>
-                  <td className="py-3"><ResultadoBadge resultado={ev.categoria_riesgo} /></td>
+                  <td className="py-3"><ResultadoBadge resultado={ev.clasificacion} /></td>
                 </tr>
               ))}
             </tbody>

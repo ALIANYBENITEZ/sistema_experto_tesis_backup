@@ -224,6 +224,8 @@ def list_evaluaciones():
     query = EvaluacionScoring.query
     if not current_user.is_propietario():
         query = query.filter_by(id_empresa=current_user.id_empresa)
+        if current_user.rol == "operador":
+            query = query.filter_by(usuario_id=current_user.id)
     if clasificacion:
         query = query.filter_by(clasificacion=clasificacion)
 
