@@ -23,6 +23,7 @@ export default function ClientForm({ client, onSaved, onCancel }) {
           num_doc: '', nombre: '', apellido: '', email: '',
           telefono: '', direccion: '', fecha_nacimiento: '',
           nacionalidad: '', id_ciudad: '',
+          consentimiento_datos: false,
         },
   })
 
@@ -242,6 +243,30 @@ export default function ClientForm({ client, onSaved, onCancel }) {
         />
         {errors.fecha_nacimiento && <p className="text-xs text-red-600 mt-1">{errors.fecha_nacimiento.message}</p>}
       </div>
+
+      {!isEdit && (
+        <div className={`rounded-lg border p-4 ${errors.consentimiento_datos ? 'border-red-300 bg-red-50' : 'border-blue-200 bg-blue-50'}`}>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+              {...register('consentimiento_datos', {
+                required: 'Debe aceptar la autorización de uso de datos personales',
+              })}
+            />
+            <span className="text-sm text-gray-700">
+              El cliente autoriza el uso de sus datos conforme a la Ley N.º 7593/2025 de Protección de Datos Personales.
+            </span>
+          </label>
+          <details className="mt-2 ml-7 text-xs text-gray-600">
+            <summary className="cursor-pointer font-medium text-primary-700">Ver detalles</summary>
+            <p className="mt-2 leading-relaxed">
+              Los datos serán utilizados para el registro, la evaluación de riesgo y la generación de reportes dentro del sistema. La empresa no autoriza usos distintos de la finalidad informada. Cada usuario que acceda o utilice los datos es responsable de su uso indebido y de sus obligaciones de confidencialidad, sin perjuicio de las responsabilidades legales aplicables.
+            </p>
+          </details>
+          {errors.consentimiento_datos && <p className="mt-2 ml-7 text-xs text-red-600">{errors.consentimiento_datos.message}</p>}
+        </div>
+      )}
 
       <div className="flex justify-end gap-3 pt-2">
         <button type="button" onClick={onCancel} className="btn-secondary">Cancelar</button>

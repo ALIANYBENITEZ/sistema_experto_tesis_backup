@@ -24,6 +24,11 @@ from .explainer import (
     generar_explicacion_global,
     generar_explicacion_capacidad_determinante,
 )
+from app.utils.consentimiento import (
+    CONSENTIMIENTO_TEXTO,
+    CONSENTIMIENTO_VERSION,
+    consentimiento_aceptado,
+)
 
 core_bp = Blueprint("core", __name__, url_prefix="/api/core")
 
@@ -87,6 +92,12 @@ def evaluar():
     data = request.get_json(silent=True)
     if not data:
         return error("Datos inválidos", 400)
+
+    if not consentimiento_aceptado(data):
+        return error(
+            "Debe aceptar la autorización de uso de datos personales para ejecutar la evaluación.",
+            400,
+        )
 
     cliente_id = data.get("cliente_id")
     modelo_id = data.get("modelo_id")
@@ -185,7 +196,10 @@ def evaluar():
             info={"cliente_id": cliente_id, "cliente_num_doc": cliente.num_doc,
                   "modelo_id": modelo_id, "tipo_persona": tipo_persona,
                   "score_total": resultado["score_total"],
-                  "clasificacion": resultado["clasificacion"]})
+                  "clasificacion": resultado["clasificacion"],
+                  "consentimiento_datos": True,
+                  "consentimiento_version": CONSENTIMIENTO_VERSION,
+                  "consentimiento_texto": CONSENTIMIENTO_TEXTO})
 
     # Respuesta
     resp = evaluacion.to_dict(include_detalles=True)

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { CreditCard, FileText, AlertTriangle, CheckCircle } from 'lucide-react'
-import { getMiPlan, getMiHistorial, crearPago, testAprobarPago, testRechazarPago, getPagos, getPagoparEstado, iniciarPagoPagopar } from '../../api/facturacionApi'
+import { getMiPlan, getMiHistorial, crearPago, testAprobarPago, testRechazarPago, getPagos, iniciarPagoPagopar } from '../../api/facturacionApi'
 import { useAuth } from '../../context/AuthContext'
 import AdminFacturacionPage from './AdminFacturacionPage'
 import toast from 'react-hot-toast'
@@ -25,8 +25,9 @@ function EmpresaFacturacionView() {
   const [historial, setHistorial] = useState([])
   const [pagos, setPagos] = useState([])
   const [loading, setLoading] = useState(true)
-  const [pagoparHabilitado, setPagoparHabilitado] = useState(false)
   const [procesandoPagopar, setProcesandoPagopar] = useState(false)
+
+  const PAGOPAR_BLOQUEADO = true
 
   const fetch = async () => {
     setLoading(true)
@@ -50,13 +51,6 @@ function EmpresaFacturacionView() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hash])
-
-  // Consultar si la pasarela Pagopar está configurada
-  useEffect(() => {
-    getPagoparEstado()
-      .then(({ data }) => setPagoparHabilitado(!!data.data?.habilitado))
-      .catch(() => setPagoparHabilitado(false))
-  }, [])
 
   const handlePagarPagopar = async () => {
     if (!planData?.periodo) { toast.error('No hay período activo'); return }
@@ -138,21 +132,34 @@ function EmpresaFacturacionView() {
                 <div><p className="text-gray-500">Estado</p><p className={`font-bold ${periodo.estado === 'PAGADO' ? 'text-green-600' : 'text-yellow-600'}`}>{periodo.estado}</p></div>
               </div>
               {periodo.saldo_pendiente > 0 && (
+                <div>
+                  <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                  <p className="text-sm font-medium text-amber-800">
+                    Esta acción se encuentra inhabilitada por los acontecimientos ocurridos en la entidad.
+                  </p>
+                  <p className="mt-1 text-xs text-amber-700">
+                    La integración conserva toda la lógica necesaria para procesar el pago cuando el servicio sea habilitado nuevamente.
+                  </p>
+                </div>
                 <div className="flex flex-wrap gap-3 mt-4">
-                  {pagoparHabilitado && (
-                    <button onClick={handlePagarPagopar} disabled={procesandoPagopar} className="btn-primary">
-                      <CreditCard className="h-4 w-4" />
-                      {procesandoPagopar ? 'Redirigiendo...' : 'Pagar con Pagopar'}
-                    </button>
-                  )}
                   <button
-                    onClick={handlePagar}
-                    className={pagoparHabilitado ? 'btn-secondary' : 'btn-primary'}
+                    type="button"
+                    disabled={PAGOPAR_BLOQUEADO || procesandoPagopar}
+                    title="Pagopar temporalmente inhabilitado"
+                    className="btn-primary opacity-50 cursor-not-allowed"
                   >
                     <CreditCard className="h-4 w-4" />
-                    {pagoparHabilitado ? 'Pago de prueba' : 'Realizar pago'}
+                    Pagar con Pagopar
+                  </button>
+                  <button
+                    onClick={handlePagar}
+                    className="btn-primary"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Realizar pago
                   </button>
                 </div>
+              </div>
               )}
             </div>
           )}

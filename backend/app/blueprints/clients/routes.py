@@ -9,6 +9,11 @@ from app.models.location import Pais, Departamento, Ciudad
 from app.utils.decorators import get_current_user
 from app.utils.responses import success, error
 from app.services.auditoria_service import registrar as auditar
+from app.utils.consentimiento import (
+    CONSENTIMIENTO_TEXTO,
+    CONSENTIMIENTO_VERSION,
+    consentimiento_aceptado,
+)
 from . import clients_bp
 
 TIPOS_DOC_VALIDOS = ("CI", "RUC", "PAS")
@@ -133,6 +138,12 @@ def create_client():
     if not data:
         return error("Datos inválidos", 400)
 
+    if not consentimiento_aceptado(data):
+        return error(
+            "Debe aceptar la autorización de uso de datos personales para registrar al cliente.",
+            400,
+        )
+
     required = ["tipo_doc", "num_doc", "nombre"]
     missing  = [f for f in required if not data.get(f)]
     if missing:
@@ -180,7 +191,10 @@ def create_client():
             db.session.commit()
             auditar("CLIENTES", "VINCULACION_CLIENTE", usuario=current_user, modulo="Clientes",
                     entidad="Cliente", registro_id=existing.id, resultado="EXITO",
-                    info={"num_doc": existing.num_doc, "id_empresa": empresa_id})
+                    info={"num_doc": existing.num_doc, "id_empresa": empresa_id,
+                          "consentimiento_datos": True,
+                          "consentimiento_version": CONSENTIMIENTO_VERSION,
+                          "consentimiento_texto": CONSENTIMIENTO_TEXTO})
             return success(data=existing.to_dict(), message="Cliente vinculado a la empresa", status=201)
         else:
             return error("Ya existe un cliente con ese número de documento", 409)
@@ -219,7 +233,10 @@ def create_client():
     auditar("CLIENTES", "REGISTRO_CLIENTE", usuario=current_user, modulo="Clientes",
             entidad="Cliente", registro_id=client.id, resultado="EXITO",
             info={"num_doc": client.num_doc, "nombre": f"{client.nombre} {client.apellido}".strip(),
-                  "id_empresa": empresa_id})
+                  "id_empresa": empresa_id,
+                  "consentimiento_datos": True,
+                  "consentimiento_version": CONSENTIMIENTO_VERSION,
+                  "consentimiento_texto": CONSENTIMIENTO_TEXTO})
     return success(data=client.to_dict(), message="Cliente registrado", status=201)
 
 

@@ -22,7 +22,7 @@ export default function NewEvaluationPage() {
   const [buscando, setBuscando] = useState(false)
   const [listaNegra, setListaNegra] = useState(null)
 
-  const { register, handleSubmit, setValue, formState: { isSubmitting } } = useForm()
+  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm()
 
   // Cargar modelos al montar
   useEffect(() => {
@@ -125,6 +125,7 @@ export default function NewEvaluationPage() {
         cliente_id: parseInt(clienteId),
         modelo_id: parseInt(modeloId),
         tipo_persona: tipoPers,
+        consentimiento_datos: formData.consentimiento_datos === true,
         datos,
       })
       toast.success('Evaluación completada')
@@ -300,6 +301,29 @@ export default function NewEvaluationPage() {
             )}
           </div>
         )}
+
+        {/* Consentimiento de uso de datos */}
+        <div className={`rounded-lg border p-4 ${errors.consentimiento_datos ? 'border-red-300 bg-red-50' : 'border-blue-200 bg-blue-50'}`}>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+              {...register('consentimiento_datos', {
+                required: 'Debe aceptar la autorización de uso de datos personales',
+              })}
+            />
+            <span className="text-sm text-gray-700">
+              El cliente autoriza el uso de sus datos conforme a la Ley N.º 7593/2025 de Protección de Datos Personales.
+            </span>
+          </label>
+          <details className="mt-2 ml-7 text-xs text-gray-600">
+            <summary className="cursor-pointer font-medium text-primary-700">Ver detalles</summary>
+            <p className="mt-2 leading-relaxed">
+              Los datos serán utilizados para la evaluación de riesgo y la generación de reportes dentro del sistema. La empresa no autoriza usos distintos de la finalidad informada. Cada usuario que acceda o utilice los datos es responsable de su uso indebido y de sus obligaciones de confidencialidad, sin perjuicio de las responsabilidades legales aplicables.
+            </p>
+          </details>
+          {errors.consentimiento_datos && <p className="mt-2 ml-7 text-xs text-red-600">{errors.consentimiento_datos.message}</p>}
+        </div>
 
         {/* Submit */}
         <div className="flex justify-end gap-3">
